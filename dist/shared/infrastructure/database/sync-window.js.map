@@ -1,0 +1,1 @@
+{"version":3,"file":"sync-window.js","sourceRoot":"","sources":["../../../../src/shared/infrastructure/database/sync-window.ts"],"names":[],"mappings":"AAIA,MAAM,CAAC,MAAM,eAAe,GAAG,KAAK,CAAC;AAErC,MAAM,UAAU,eAAe,CAAC,KAAW;IACzC,OAAO,IAAI,IAAI,CAAC,KAAK,CAAC,OAAO,EAAE,GAAG,eAAe,CAAC,CAAC;AACrD,CAAC"}
