@@ -11,6 +11,7 @@ var SyncService_1;
 import { Injectable, Logger } from '@nestjs/common';
 import { Clock } from '../../../shared/application/clock.js';
 import { ClientsRepository } from '../../clients/domain/client.js';
+import { MovementsRepository } from '../../finances/domain/movement.js';
 import { calculateLoan } from '../../loans/domain/loan-calculator.js';
 import { LoansRepository, PaymentsRepository } from '../../loans/domain/loans.repository.js';
 export const MAX_CLOCK_AHEAD_MS = 2 * 60 * 1000;
@@ -18,12 +19,14 @@ let SyncService = SyncService_1 = class SyncService {
     clients;
     loans;
     payments;
+    movements;
     clock;
     logger = new Logger(SyncService_1.name);
-    constructor(clients, loans, payments, clock) {
+    constructor(clients, loans, payments, movements, clock) {
         this.clients = clients;
         this.loans = loans;
         this.payments = payments;
+        this.movements = movements;
         this.clock = clock;
     }
     async sync(since, changes) {
@@ -67,13 +70,17 @@ let SyncService = SyncService_1 = class SyncService {
                     : null;
             });
         }
+        for (const movement of changes.movements.map(clamp)) {
+            await this.apply('movement', movement, reject, (id) => this.movements.findById(id, { withDeleted: true }), (m) => this.movements.save(m));
+        }
         const serverTime = this.clock.now();
-        const [clients, loans, payments] = await Promise.all([
+        const [clients, loans, payments, movements] = await Promise.all([
             this.clients.changedSince(since),
             this.loans.changedSince(since),
             this.payments.changedSince(since),
+            this.movements.changedSince(since),
         ]);
-        return { serverTime, clients, loans, payments, rejected };
+        return { serverTime, clients, loans, payments, movements, rejected };
     }
     async apply(entity, incoming, reject, find, save, validate) {
         try {
@@ -98,6 +105,7 @@ SyncService = SyncService_1 = __decorate([
     __metadata("design:paramtypes", [ClientsRepository,
         LoansRepository,
         PaymentsRepository,
+        MovementsRepository,
         Clock])
 ], SyncService);
 export { SyncService };

@@ -1,5 +1,6 @@
 import { type DateOnly } from '../../../shared/domain/date-only.js';
 import type { Cents } from '../../../shared/domain/money.js';
+import type { Movement } from '../../finances/domain/movement.js';
 import type { LoanLedger } from '../../loans/domain/loan-ledger.js';
 import type { Loan } from '../../loans/domain/loan.js';
 export interface ReportLoan {
@@ -21,6 +22,9 @@ export interface Dashboard {
         principalRecovered: Cents;
         lateFeesCollected: Cents;
         newLoans: number;
+        otherIncome: Cents;
+        expenses: Cents;
+        net: Cents;
     };
     portfolio: {
         principalOutstanding: Cents;
@@ -47,7 +51,7 @@ export interface Dashboard {
 export declare function buildDashboard(loans: ReportLoan[], range: {
     from: DateOnly;
     to: DateOnly;
-}, clientsCount: number): Dashboard;
+}, clientsCount: number, movements?: Movement[]): Dashboard;
 export interface AgendaItem {
     loanId: string;
     clientId: string;

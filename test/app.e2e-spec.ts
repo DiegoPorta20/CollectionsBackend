@@ -32,7 +32,7 @@ async function resetDatabase() {
     allowPublicKeyRetrieval: true,
   });
   await conn.query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const table of ['payments', 'loans', 'clients', 'refresh_tokens', 'users', 'migrations']) {
+  for (const table of ['movements', 'payments', 'loans', 'clients', 'refresh_tokens', 'users', 'migrations']) {
     await conn.query(`DROP TABLE IF EXISTS \`${table}\``);
   }
   await conn.end();
@@ -182,6 +182,41 @@ describe('API (e2e)', () => {
     });
   });
 
+  describe('cuentas (movements outside the lending business)', () => {
+    let expenseId: string;
+
+    it('records income and expenses and validates them', async () => {
+      await http().post('/api/movements').set(auth()).send({ type: 'INCOME', amount: 550, date: '2025-01-10', description: 'Yape Percy' }).expect(201);
+      const expense = await http()
+        .post('/api/movements')
+        .set(auth())
+        .send({ type: 'EXPENSE', amount: 2328, date: '2025-01-31', description: '  Gastos de casa  ' })
+        .expect(201);
+      expect(expense.body).toMatchObject({ type: 'EXPENSE', amount: 2328, description: 'Gastos de casa' });
+      expenseId = expense.body.id;
+      await http().post('/api/movements').set(auth()).send({ type: 'GIFT', amount: 1, date: '2025-01-10', description: 'x' }).expect(400);
+      await http().post('/api/movements').set(auth()).send({ type: 'INCOME', amount: 0, date: '2025-01-10', description: 'x' }).expect(400);
+      const list = await http().get('/api/movements?from=2025-01-01&to=2025-01-31').set(auth()).expect(200);
+      expect(list.body.map((m: { date: string }) => m.date)).toEqual(['2025-01-31', '2025-01-10']);
+    });
+
+    it('combines them with the profit per month and in the dashboard', async () => {
+      const res = await http().get('/api/finances?year=2025').set(auth()).expect(200);
+      expect(res.body.months).toHaveLength(12);
+      expect(res.body.months[0]).toEqual({ month: '2025-01', interestEarned: 45.45, otherIncome: 550, total: 595.45, expenses: 2328, net: -1732.55 });
+      const dash = await http().get('/api/dashboard?from=2025-01-01&to=2025-01-31&today=2025-01-22').set(auth()).expect(200);
+      expect(dash.body.period).toMatchObject({ otherIncome: 550, expenses: 2328, net: -1732.55 });
+    });
+
+    it('edits and soft-deletes a movement', async () => {
+      await http().patch(`/api/movements/${expenseId}`).set(auth()).send({ amount: 100 }).expect(200);
+      expect((await http().get('/api/finances?year=2025').set(auth()).expect(200)).body.months[0].net).toBe(495.45);
+      await http().delete(`/api/movements/${expenseId}`).set(auth()).expect(204);
+      await http().patch(`/api/movements/${expenseId}`).set(auth()).send({ amount: 5 }).expect(404);
+      expect((await http().get('/api/finances?year=2025').set(auth()).expect(200)).body.totals.expenses).toBe(0);
+    });
+  });
+
   describe('sync', () => {
     it('pushes offline records, applies last-write-wins and returns server changes', async () => {
       const now = new Date().toISOString();
@@ -254,6 +289,20 @@ describe('API (e2e)', () => {
       const stale = { ...client, fullName: 'Edición vieja del celular', updatedAt: stored.updatedAt };
       await http().post('/api/sync').set(auth()).send({ since: null, clients: [stale], loans: [], payments: [] }).expect(200);
       expect((await http().get(`/api/clients/${client.id}`).set(auth()).expect(200)).body.fullName).toBe('Editado en la web');
+    });
+
+    it('syncs movements both ways, including deletions', async () => {
+      const now = new Date().toISOString();
+      const movement = { id: randomUUID(), type: 'EXPENSE', amount: 80, date: '2025-03-05', description: 'Luz', createdAt: now, updatedAt: now, deletedAt: null };
+      const first = await http().post('/api/sync').set(auth()).send({ since: null, movements: [movement] }).expect(200);
+      expect(first.body.rejected).toEqual([]);
+      expect(first.body.movements.find((m: { id: string }) => m.id === movement.id)).toMatchObject({ amount: 80, description: 'Luz' });
+      expect((await http().get('/api/finances?year=2025').set(auth()).expect(200)).body.months[2].expenses).toBe(80);
+
+      const deleted = { ...movement, deletedAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      const pull = await http().post('/api/sync').set(auth()).send({ since: first.body.serverTime, movements: [deleted] }).expect(200);
+      expect(pull.body.movements.find((m: { id: string }) => m.id === movement.id).deletedAt).not.toBeNull();
+      expect((await http().get('/api/finances?year=2025').set(auth()).expect(200)).body.months[2].expenses).toBe(0);
     });
   });
 });

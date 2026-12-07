@@ -4,6 +4,8 @@ import { fromCents } from '../../../shared/domain/money.js';
 import { dateOnly, money, optionalText, percent, uuid } from '../../../shared/presentation/schemas.js';
 import { FREQUENCIES, type Loan, type Payment } from '../../loans/domain/loan.js';
 import type { Client } from '../../clients/domain/client.js';
+import type { Movement } from '../../finances/domain/movement.js';
+import { movementFields } from '../../finances/presentation/movement.schemas.js';
 import { SyncService } from '../application/sync.service.js';
 
 const timestamp = z.iso.datetime({ offset: true }).transform((v) => new Date(v));
@@ -55,6 +57,10 @@ const syncSchema = z.object({
     )
     .max(20000)
     .default([]),
+  movements: z
+    .array(z.object({ ...meta, ...movementFields }))
+    .max(20000)
+    .default([]),
 });
 
 @Controller('sync')
@@ -70,6 +76,7 @@ export class SyncController {
       clients: result.clients.map(presentClient),
       loans: result.loans.map(presentLoan),
       payments: result.payments.map(presentPayment),
+      movements: result.movements.map(presentMovement),
       rejected: result.rejected,
     };
   }
@@ -112,4 +119,8 @@ function presentPayment(p: Payment) {
     paidAt: p.paidAt,
     note: p.note,
   };
+}
+
+function presentMovement(m: Movement) {
+  return { ...meta$(m), type: m.type, amount: fromCents(m.amount), date: m.date, description: m.description };
 }

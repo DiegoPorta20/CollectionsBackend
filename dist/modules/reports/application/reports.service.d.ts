@@ -1,6 +1,7 @@
 import { Clock } from '../../../shared/application/clock.js';
 import { type DateOnly } from '../../../shared/domain/date-only.js';
 import { ClientsRepository } from '../../clients/domain/client.js';
+import { MovementsRepository } from '../../finances/domain/movement.js';
 import { LoanViews } from '../../loans/application/loan-views.js';
 import type { PaymentBreakdown } from '../../loans/domain/loan-ledger.js';
 import { type AgendaItem, type Dashboard } from '../domain/portfolio-report.js';
@@ -11,8 +12,9 @@ export interface PaymentHistoryItem extends PaymentBreakdown {
 export declare class ReportsService {
     private readonly loanViews;
     private readonly clients;
+    private readonly movements;
     private readonly clock;
-    constructor(loanViews: LoanViews, clients: ClientsRepository, clock: Clock);
+    constructor(loanViews: LoanViews, clients: ClientsRepository, movements: MovementsRepository, clock: Clock);
     dashboard(query: {
         from?: DateOnly;
         to?: DateOnly;

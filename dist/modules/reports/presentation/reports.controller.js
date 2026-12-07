@@ -64,7 +64,7 @@ export { ReportsController };
 function presentDashboard(d) {
     const money = (obj, keys) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, keys.includes(k) ? fromCents(v) : v]));
     return {
-        period: money(d.period, ['lent', 'collected', 'interestEarned', 'principalRecovered', 'lateFeesCollected']),
+        period: money(d.period, ['lent', 'collected', 'interestEarned', 'principalRecovered', 'lateFeesCollected', 'otherIncome', 'expenses', 'net']),
         portfolio: money(d.portfolio, ['principalOutstanding', 'receivable', 'overdue', 'interestPending']),
         totals: money(d.totals, ['lent', 'collected', 'interestEarned', 'lateFeesCollected']),
         monthly: d.monthly.map((m) => money(m, ['lent', 'collected', 'interestEarned'])),

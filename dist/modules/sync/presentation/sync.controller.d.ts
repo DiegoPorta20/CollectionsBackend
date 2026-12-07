@@ -44,6 +44,19 @@ declare const syncSchema: z.ZodObject<{
         updatedAt: z.ZodPipe<z.ZodISODateTime, z.ZodTransform<Date, string>>;
         deletedAt: z.ZodNullable<z.ZodPipe<z.ZodISODateTime, z.ZodTransform<Date, string>>>;
     }, z.core.$strip>>>;
+    movements: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        type: z.ZodEnum<{
+            INCOME: "INCOME";
+            EXPENSE: "EXPENSE";
+        }>;
+        amount: z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>;
+        date: z.ZodString;
+        description: z.ZodString;
+        id: z.ZodUUID;
+        createdAt: z.ZodPipe<z.ZodISODateTime, z.ZodTransform<Date, string>>;
+        updatedAt: z.ZodPipe<z.ZodISODateTime, z.ZodTransform<Date, string>>;
+        deletedAt: z.ZodNullable<z.ZodPipe<z.ZodISODateTime, z.ZodTransform<Date, string>>>;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
 export declare class SyncController {
     private readonly syncService;
@@ -83,6 +96,16 @@ export declare class SyncController {
             lateFee: number;
             paidAt: string;
             note: string | null;
+            id: string;
+            createdAt: string | null;
+            updatedAt: string | null;
+            deletedAt: string | null;
+        }[];
+        movements: {
+            type: "INCOME" | "EXPENSE";
+            amount: number;
+            date: string;
+            description: string;
             id: string;
             createdAt: string | null;
             updatedAt: string | null;

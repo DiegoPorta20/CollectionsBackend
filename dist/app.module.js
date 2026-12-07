@@ -11,6 +11,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validateEnv } from './config/env.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ClientsModule } from './modules/clients/clients.module.js';
+import { FinancesModule } from './modules/finances/finances.module.js';
 import { LoansModule } from './modules/loans/loans.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { SyncModule } from './modules/sync/sync.module.js';
@@ -30,6 +31,7 @@ AppModule = __decorate([
             ClientsModule,
             LoansModule,
             ReportsModule,
+            FinancesModule,
             SyncModule,
         ],
         providers: [

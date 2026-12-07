@@ -11,23 +11,30 @@ import { Injectable } from '@nestjs/common';
 import { Clock } from '../../../shared/application/clock.js';
 import { endOfMonth, startOfMonth } from '../../../shared/domain/date-only.js';
 import { ClientsRepository } from '../../clients/domain/client.js';
+import { MovementsRepository } from '../../finances/domain/movement.js';
 import { LoanViews } from '../../loans/application/loan-views.js';
 import { buildAgenda, buildDashboard } from '../domain/portfolio-report.js';
 let ReportsService = class ReportsService {
     loanViews;
     clients;
+    movements;
     clock;
-    constructor(loanViews, clients, clock) {
+    constructor(loanViews, clients, movements, clock) {
         this.loanViews = loanViews;
         this.clients = clients;
+        this.movements = movements;
         this.clock = clock;
     }
     async dashboard(query) {
         const today = this.clock.today(query.today);
         const from = query.from ?? startOfMonth(today);
         const to = query.to ?? endOfMonth(from);
-        const [loans, clients] = await Promise.all([this.loanViews.list({}, today), this.clients.list()]);
-        return buildDashboard(loans, { from, to }, clients.length);
+        const [loans, clients, movements] = await Promise.all([
+            this.loanViews.list({}, today),
+            this.clients.list(),
+            this.movements.list({ from, to }),
+        ]);
+        return buildDashboard(loans, { from, to }, clients.length, movements);
     }
     async agenda(query) {
         const today = this.clock.today(query.today);
@@ -45,6 +52,7 @@ ReportsService = __decorate([
     Injectable(),
     __metadata("design:paramtypes", [LoanViews,
         ClientsRepository,
+        MovementsRepository,
         Clock])
 ], ReportsService);
 export { ReportsService };

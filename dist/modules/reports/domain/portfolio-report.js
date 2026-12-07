@@ -1,7 +1,9 @@
 import { addMonths, daysBetween, monthOf, startOfMonth } from '../../../shared/domain/date-only.js';
+import { summarizeFinances } from '../../finances/domain/finances-report.js';
 const inRange = (date, from, to) => date >= from && date <= to;
-export function buildDashboard(loans, range, clientsCount) {
+export function buildDashboard(loans, range, clientsCount, movements = []) {
     const payments = loans.flatMap((l) => l.ledger.payments);
+    const finances = summarizeFinances(payments, movements, range);
     const open = loans.filter((l) => l.ledger.status !== 'PAID');
     const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
     const periodLoans = loans.filter((l) => inRange(l.loan.startDate, range.from, range.to));
@@ -33,6 +35,9 @@ export function buildDashboard(loans, range, clientsCount) {
             principalRecovered: collected - interestEarned,
             lateFeesCollected: sum(periodPayments, (p) => p.payment.lateFee),
             newLoans: periodLoans.length,
+            otherIncome: finances.otherIncome,
+            expenses: finances.expenses,
+            net: finances.net,
         },
         portfolio: {
             principalOutstanding: sum(open, (l) => l.loan.principal - l.ledger.principalPaid),

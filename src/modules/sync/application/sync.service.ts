@@ -1,11 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Clock } from '../../../shared/application/clock.js';
 import { ClientsRepository, type Client } from '../../clients/domain/client.js';
+import { MovementsRepository, type Movement } from '../../finances/domain/movement.js';
 import { calculateLoan } from '../../loans/domain/loan-calculator.js';
 import type { Loan, Payment } from '../../loans/domain/loan.js';
 import { LoansRepository, PaymentsRepository } from '../../loans/domain/loans.repository.js';
 
-export type SyncEntity = 'client' | 'loan' | 'payment';
+export type SyncEntity = 'client' | 'loan' | 'payment' | 'movement';
 
 /** How far ahead of the server a device clock may be before its timestamps are replaced by server time. */
 export const MAX_CLOCK_AHEAD_MS = 2 * 60 * 1000;
@@ -14,6 +15,7 @@ export interface SyncChanges {
   clients: Client[];
   loans: Loan[];
   payments: Payment[];
+  movements: Movement[];
 }
 
 export interface SyncResult extends SyncChanges {
@@ -33,6 +35,7 @@ export class SyncService {
     private readonly clients: ClientsRepository,
     private readonly loans: LoansRepository,
     private readonly payments: PaymentsRepository,
+    private readonly movements: MovementsRepository,
     private readonly clock: Clock,
   ) {}
 
@@ -89,13 +92,18 @@ export class SyncService {
       );
     }
 
+    for (const movement of changes.movements.map(clamp)) {
+      await this.apply('movement', movement, reject, (id) => this.movements.findById(id, { withDeleted: true }), (m) => this.movements.save(m));
+    }
+
     const serverTime = this.clock.now();
-    const [clients, loans, payments] = await Promise.all([
+    const [clients, loans, payments, movements] = await Promise.all([
       this.clients.changedSince(since),
       this.loans.changedSince(since),
       this.payments.changedSince(since),
+      this.movements.changedSince(since),
     ]);
-    return { serverTime, clients, loans, payments, rejected };
+    return { serverTime, clients, loans, payments, movements, rejected };
   }
 
   /**

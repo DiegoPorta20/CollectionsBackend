@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Clock } from '../../../shared/application/clock.js';
 import { endOfMonth, startOfMonth, type DateOnly } from '../../../shared/domain/date-only.js';
 import { ClientsRepository } from '../../clients/domain/client.js';
+import { MovementsRepository } from '../../finances/domain/movement.js';
 import { LoanViews } from '../../loans/application/loan-views.js';
 import type { PaymentBreakdown } from '../../loans/domain/loan-ledger.js';
 import { buildAgenda, buildDashboard, type AgendaItem, type Dashboard } from '../domain/portfolio-report.js';
@@ -16,6 +17,7 @@ export class ReportsService {
   constructor(
     private readonly loanViews: LoanViews,
     private readonly clients: ClientsRepository,
+    private readonly movements: MovementsRepository,
     private readonly clock: Clock,
   ) {}
 
@@ -23,8 +25,12 @@ export class ReportsService {
     const today = this.clock.today(query.today);
     const from = query.from ?? startOfMonth(today);
     const to = query.to ?? endOfMonth(from);
-    const [loans, clients] = await Promise.all([this.loanViews.list({}, today), this.clients.list()]);
-    return buildDashboard(loans, { from, to }, clients.length);
+    const [loans, clients, movements] = await Promise.all([
+      this.loanViews.list({}, today),
+      this.clients.list(),
+      this.movements.list({ from, to }),
+    ]);
+    return buildDashboard(loans, { from, to }, clients.length, movements);
   }
 
   async agenda(query: { today?: DateOnly; until?: DateOnly }): Promise<AgendaItem[]> {

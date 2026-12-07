@@ -1,0 +1,23 @@
+export class Movements1735900000000 {
+    name = 'Movements1735900000000';
+    async up(queryRunner) {
+        await queryRunner.query(`
+      CREATE TABLE movements (
+        id CHAR(36) NOT NULL PRIMARY KEY,
+        type VARCHAR(10) NOT NULL,
+        amount DECIMAL(14,2) NOT NULL,
+        date DATE NOT NULL,
+        description VARCHAR(150) NOT NULL,
+        created_at DATETIME(3) NOT NULL,
+        updated_at DATETIME(3) NOT NULL,
+        deleted_at DATETIME(3) NULL,
+        synced_at DATETIME(3) NOT NULL,
+        KEY ix_movements_date (date),
+        KEY ix_movements_synced (synced_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+    }
+    async down(queryRunner) {
+        await queryRunner.query('DROP TABLE movements');
+    }
+}
+//# sourceMappingURL=1735900000000-movements.js.map

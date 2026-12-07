@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { fromCents } from '../../../shared/domain/money.js';
 import { dateOnly, money, optionalText, percent, uuid } from '../../../shared/presentation/schemas.js';
 import { FREQUENCIES } from '../../loans/domain/loan.js';
+import { movementFields } from '../../finances/presentation/movement.schemas.js';
 import { SyncService } from '../application/sync.service.js';
 const timestamp = z.iso.datetime({ offset: true }).transform((v) => new Date(v));
 const meta = { id: uuid, createdAt: timestamp, updatedAt: timestamp, deletedAt: timestamp.nullable() };
@@ -58,6 +59,10 @@ const syncSchema = z.object({
     }))
         .max(20000)
         .default([]),
+    movements: z
+        .array(z.object({ ...meta, ...movementFields }))
+        .max(20000)
+        .default([]),
 });
 let SyncController = class SyncController {
     syncService;
@@ -71,6 +76,7 @@ let SyncController = class SyncController {
             clients: result.clients.map(presentClient),
             loans: result.loans.map(presentLoan),
             payments: result.payments.map(presentPayment),
+            movements: result.movements.map(presentMovement),
             rejected: result.rejected,
         };
     }
@@ -122,5 +128,8 @@ function presentPayment(p) {
         paidAt: p.paidAt,
         note: p.note,
     };
+}
+function presentMovement(m) {
+    return { ...meta$(m), type: m.type, amount: fromCents(m.amount), date: m.date, description: m.description };
 }
 //# sourceMappingURL=sync.controller.js.map

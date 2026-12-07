@@ -1,5 +1,7 @@
 import { addMonths, daysBetween, monthOf, startOfMonth, type DateOnly } from '../../../shared/domain/date-only.js';
 import type { Cents } from '../../../shared/domain/money.js';
+import { summarizeFinances } from '../../finances/domain/finances-report.js';
+import type { Movement } from '../../finances/domain/movement.js';
 import type { LoanLedger } from '../../loans/domain/loan-ledger.js';
 import type { Loan } from '../../loans/domain/loan.js';
 
@@ -21,6 +23,11 @@ export interface Dashboard {
     principalRecovered: Cents;
     lateFeesCollected: Cents;
     newLoans: number;
+    /** Movements outside the lending business ("Cuentas"). */
+    otherIncome: Cents;
+    expenses: Cents;
+    /** interestEarned + otherIncome - expenses */
+    net: Cents;
   };
   portfolio: {
     principalOutstanding: Cents;
@@ -37,8 +44,14 @@ export interface Dashboard {
 
 const inRange = (date: DateOnly, from: DateOnly, to: DateOnly) => date >= from && date <= to;
 
-export function buildDashboard(loans: ReportLoan[], range: { from: DateOnly; to: DateOnly }, clientsCount: number): Dashboard {
+export function buildDashboard(
+  loans: ReportLoan[],
+  range: { from: DateOnly; to: DateOnly },
+  clientsCount: number,
+  movements: Movement[] = [],
+): Dashboard {
   const payments = loans.flatMap((l) => l.ledger.payments);
+  const finances = summarizeFinances(payments, movements, range);
   const open = loans.filter((l) => l.ledger.status !== 'PAID');
   const sum = <T>(items: T[], value: (item: T) => number) => items.reduce((total, item) => total + value(item), 0);
 
@@ -72,6 +85,9 @@ export function buildDashboard(loans: ReportLoan[], range: { from: DateOnly; to:
       principalRecovered: collected - interestEarned,
       lateFeesCollected: sum(periodPayments, (p) => p.payment.lateFee),
       newLoans: periodLoans.length,
+      otherIncome: finances.otherIncome,
+      expenses: finances.expenses,
+      net: finances.net,
     },
     portfolio: {
       principalOutstanding: sum(open, (l) => l.loan.principal - l.ledger.principalPaid),

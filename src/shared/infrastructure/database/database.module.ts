@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import type { Env } from '../../../config/env.js';
 import { InitialSchema1735700000000 } from './migrations/1735700000000-initial-schema.js';
 import { RefreshTokenRevokeReason1735800000000 } from './migrations/1735800000000-refresh-token-revoke-reason.js';
+import { Movements1735900000000 } from './migrations/1735900000000-movements.js';
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { RefreshTokenRevokeReason1735800000000 } from './migrations/173580000000
         dateStrings: ['DATE'],
         autoLoadEntities: true,
         synchronize: false,
-        migrations: [InitialSchema1735700000000, RefreshTokenRevokeReason1735800000000],
+        migrations: [InitialSchema1735700000000, RefreshTokenRevokeReason1735800000000, Movements1735900000000],
         migrationsRun: true,
       }),
     }),
