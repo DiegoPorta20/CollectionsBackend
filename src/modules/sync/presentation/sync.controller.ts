@@ -39,6 +39,7 @@ const syncSchema = z.object({
         firstDueDate: dateOnly,
         interestAmount: money(),
         totalAmount: money({ max: 100_000_000 }),
+        lateFeePerInstallment: money().default(0),
         notes: optionalText(2000),
       }),
     )
@@ -106,6 +107,7 @@ function presentLoan(l: Loan) {
     firstDueDate: l.firstDueDate,
     interestAmount: fromCents(l.interestAmount),
     totalAmount: fromCents(l.totalAmount),
+    lateFeePerInstallment: fromCents(l.lateFeePerInstallment),
     notes: l.notes,
   };
 }

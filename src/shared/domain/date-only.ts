@@ -40,6 +40,10 @@ export function daysBetween(from: DateOnly, to: DateOnly): number {
   return Math.round((toUtcDate(to).getTime() - toUtcDate(from).getTime()) / 86_400_000);
 }
 
+export function isSunday(value: DateOnly): boolean {
+  return toUtcDate(value).getUTCDay() === 0;
+}
+
 /** Today's date in the given IANA time zone. */
 export function todayIn(timeZone: string, now: Date = new Date()): DateOnly {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);

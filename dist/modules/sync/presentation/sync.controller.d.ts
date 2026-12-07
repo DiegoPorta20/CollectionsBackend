@@ -18,6 +18,7 @@ declare const syncSchema: z.ZodObject<{
         principal: z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>;
         interestRate: z.ZodNumber;
         frequency: z.ZodEnum<{
+            DAILY: "DAILY";
             WEEKLY: "WEEKLY";
             BIWEEKLY: "BIWEEKLY";
             MONTHLY: "MONTHLY";
@@ -27,6 +28,7 @@ declare const syncSchema: z.ZodObject<{
         firstDueDate: z.ZodString;
         interestAmount: z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>;
         totalAmount: z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>;
+        lateFeePerInstallment: z.ZodDefault<z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>>;
         notes: z.ZodPipe<z.ZodOptional<z.ZodNullable<z.ZodString>>, z.ZodTransform<string | null, string | null | undefined>>;
         id: z.ZodUUID;
         createdAt: z.ZodPipe<z.ZodISODateTime, z.ZodTransform<Date, string>>;
@@ -78,12 +80,13 @@ export declare class SyncController {
             clientId: string;
             principal: number;
             interestRate: number;
-            frequency: "WEEKLY" | "BIWEEKLY" | "MONTHLY";
+            frequency: "DAILY" | "WEEKLY" | "BIWEEKLY" | "MONTHLY";
             installmentsCount: number;
             startDate: string;
             firstDueDate: string;
             interestAmount: number;
             totalAmount: number;
+            lateFeePerInstallment: number;
             notes: string | null;
             id: string;
             createdAt: string | null;

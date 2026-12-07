@@ -13,6 +13,7 @@ import { LoanViews, type LoanView } from './loan-views.js';
 export interface CreateLoanInput extends LoanTerms {
   id?: string;
   clientId: string;
+  lateFeePerInstallment?: Cents;
   notes?: string | null;
 }
 
@@ -65,6 +66,7 @@ export class LoansService {
       firstDueDate: calc.firstDueDate,
       interestAmount: calc.interestAmount,
       totalAmount: calc.totalAmount,
+      lateFeePerInstallment: input.lateFeePerInstallment ?? 0,
       notes: input.notes ?? null,
       createdAt: now,
       updatedAt: now,
@@ -74,8 +76,9 @@ export class LoansService {
     return this.views.one(loan, this.clock.today(today));
   }
 
-  async updateNotes(id: string, notes: string | null, today?: DateOnly): Promise<LoanView> {
-    const loan = { ...(await this.require(id)), notes, updatedAt: this.clock.now() };
+  async update(id: string, changes: { notes?: string | null; lateFeePerInstallment?: Cents }, today?: DateOnly): Promise<LoanView> {
+    const defined = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined));
+    const loan = { ...(await this.require(id)), ...defined, updatedAt: this.clock.now() };
     await this.loans.save(loan);
     return this.views.one(loan, this.clock.today(today));
   }

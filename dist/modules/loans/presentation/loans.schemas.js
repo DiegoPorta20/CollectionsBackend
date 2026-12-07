@@ -18,10 +18,11 @@ export const createLoanSchema = z
     .object({
     id: uuid.optional(),
     clientId: uuid,
+    lateFeePerInstallment: money().default(0),
     notes: optionalText(2000),
 })
     .and(loanTermsSchema);
-export const updateLoanSchema = z.object({ notes: optionalText(2000) });
+export const updateLoanSchema = z.object({ notes: optionalText(2000).optional(), lateFeePerInstallment: money().optional() });
 export const listLoansQuery = z.object({
     status: z.enum(['ACTIVE', 'OVERDUE', 'PAID']).optional(),
     clientId: uuid.optional(),

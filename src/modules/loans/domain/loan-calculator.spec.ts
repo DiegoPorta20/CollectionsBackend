@@ -21,21 +21,22 @@ describe('calculateLoan', () => {
     expect(result.installments.map((i) => i.dueDate)).toEqual(['2025-01-08', '2025-01-15', '2025-01-22', '2025-01-29']);
   });
 
-  it('case 2: monthly, clamps to the end of February', () => {
+  it('case 2: monthly, clamps to the end of February; 433.33 rounds up to 433.50', () => {
     const result = calculateLoan(terms(100_000, 10, 'MONTHLY', 3, '2025-01-31'));
-    expect(result.interestAmount).toBe(30_000);
-    expect(result.installments.map((i) => i.amount)).toEqual([43_333, 43_333, 43_334]);
+    expect(result.interestAmount).toBe(30_050);
+    expect(result.totalAmount).toBe(130_050);
+    expect(result.installments.map((i) => i.amount)).toEqual([43_350, 43_350, 43_350]);
     expect(result.installments.map((i) => i.dueDate)).toEqual(['2025-02-28', '2025-03-28', '2025-04-28']);
-    expect(result.installments.map((i) => i.interest)).toEqual([10_000, 10_000, 10_000]);
+    expect(result.installments.map((i) => i.interest)).toEqual([10_017, 10_016, 10_017]);
   });
 
-  it('case 3: remainder goes to the last installment', () => {
+  it('case 3: 95.83 rounds up to 96.00 and the rounding counts as interest', () => {
     const result = calculateLoan(terms(50_000, 10, 'WEEKLY', 6, '2025-03-01'));
-    expect(result.interestAmount).toBe(7_500);
-    expect(result.totalAmount).toBe(57_500);
-    expect(result.installments.map((i) => i.amount)).toEqual([9_583, 9_583, 9_583, 9_583, 9_583, 9_585]);
+    expect(result.interestAmount).toBe(7_600);
+    expect(result.totalAmount).toBe(57_600);
+    expect(result.installments.map((i) => i.amount)).toEqual([9_600, 9_600, 9_600, 9_600, 9_600, 9_600]);
     expect(result.installments[0].dueDate).toBe('2025-03-08');
-    expect(result.installments.every((i) => i.interest === 1_250)).toBe(true);
+    expect(result.installments.map((i) => i.interest)).toEqual([1_267, 1_266, 1_267, 1_267, 1_266, 1_267]);
   });
 
   it('case 4: biweekly', () => {
@@ -46,9 +47,34 @@ describe('calculateLoan', () => {
 
   it('case 5: decimal rate and principal round half up', () => {
     const result = calculateLoan(terms(33_333, 7.5, 'WEEKLY', 3, '2025-01-01'));
-    expect(result.interestAmount).toBe(1_875);
-    expect(result.totalAmount).toBe(35_208);
-    expect(result.installments.map((i) => i.amount)).toEqual([11_736, 11_736, 11_736]);
+    expect(result.interestAmount).toBe(1_917);
+    expect(result.totalAmount).toBe(35_250);
+    expect(result.installments.map((i) => i.amount)).toEqual([11_750, 11_750, 11_750]);
+  });
+
+  it('case 6: biweekly with a chosen first due date, 216.67 rounds up to 217 (real loan)', () => {
+    const result = calculateLoan({ ...terms(100_000, 10, 'BIWEEKLY', 6, '2026-10-24'), firstDueDate: '2026-12-05' });
+    expect(result.totalAmount).toBe(130_200);
+    expect(result.interestAmount).toBe(30_200);
+    expect(result.installments.map((i) => i.amount)).toEqual(Array(6).fill(21_700));
+    expect(result.installments.map((i) => i.dueDate)).toEqual(['2026-12-05', '2026-12-19', '2027-01-02', '2027-01-16', '2027-01-30', '2027-02-13']);
+  });
+
+  it('case 7: daily, 30 installments = 1 month, no collection on Sundays', () => {
+    // Starts on a Saturday: the first collection day is Monday.
+    const result = calculateLoan(terms(60_000, 10, 'DAILY', 30, '2026-11-07'));
+    expect(result.interestAmount).toBe(6_000);
+    expect(result.totalAmount).toBe(66_000);
+    expect(result.installments.every((i) => i.amount === 2_200)).toBe(true);
+    const dates = result.installments.map((i) => i.dueDate);
+    expect(dates.slice(0, 7)).toEqual(['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-16']);
+    expect(dates[29]).toBe('2026-12-12');
+    expect(dates.some((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 0)).toBe(false);
+  });
+
+  it('case 8: exact installments do not change (1500 in 12 = 162.50; 1200 in 10 = 150)', () => {
+    expect(calculateLoan(terms(150_000, 10, 'WEEKLY', 12, '2026-11-06')).installments[0].amount).toBe(16_250);
+    expect(calculateLoan(terms(120_000, 10, 'WEEKLY', 10, '2026-10-21')).totalAmount).toBe(150_000);
   });
 
   it('installment parts always add up and are never negative', () => {
@@ -72,6 +98,7 @@ describe('buildLedger', () => {
     firstDueDate: calc.firstDueDate,
     interestAmount: calc.interestAmount,
     totalAmount: calc.totalAmount,
+    lateFeePerInstallment: 100,
     notes: null,
     createdAt: new Date('2025-01-01T10:00:00Z'),
     updatedAt: new Date('2025-01-01T10:00:00Z'),

@@ -37,7 +37,7 @@ export class LoansController {
     @Body({ schema: updateLoanSchema }) body: z.infer<typeof updateLoanSchema>,
     @Query({ schema: todayQuery }) query: z.infer<typeof todayQuery>,
   ) {
-    return presentLoanDetail(await this.loans.updateNotes(id, body.notes, query.today));
+    return presentLoanDetail(await this.loans.update(id, body, query.today));
   }
 
   @Delete(':id')

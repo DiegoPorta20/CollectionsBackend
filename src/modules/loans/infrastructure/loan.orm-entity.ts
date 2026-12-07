@@ -36,6 +36,9 @@ export class LoanOrmEntity {
   @Column({ name: 'total_amount', ...money })
   totalAmount: number;
 
+  @Column({ name: 'late_fee_per_installment', ...money })
+  lateFeePerInstallment: number;
+
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 

@@ -1,2 +1,2 @@
-export const FREQUENCIES = ['WEEKLY', 'BIWEEKLY', 'MONTHLY'];
+export const FREQUENCIES = ['DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'];
 //# sourceMappingURL=loan.js.map

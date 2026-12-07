@@ -17,6 +17,7 @@ function makeLoan(id: string, principal: number, startDate: string, installments
     firstDueDate: calc.firstDueDate,
     interestAmount: calc.interestAmount,
     totalAmount: calc.totalAmount,
+    lateFeePerInstallment: 100,
     notes: null,
     createdAt: at,
     updatedAt: at,

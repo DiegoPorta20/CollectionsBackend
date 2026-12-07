@@ -35,7 +35,7 @@ let LoansController = class LoansController {
         return presentLoanDetail(await this.loans.get(id, query.today));
     }
     async update(id, body, query) {
-        return presentLoanDetail(await this.loans.updateNotes(id, body.notes, query.today));
+        return presentLoanDetail(await this.loans.update(id, body, query.today));
     }
     async delete(id) {
         await this.loans.delete(id);

@@ -1,7 +1,7 @@
 import type { DateOnly } from '../../../shared/domain/date-only.js';
 import type { Cents } from '../../../shared/domain/money.js';
 
-export const FREQUENCIES = ['WEEKLY', 'BIWEEKLY', 'MONTHLY'] as const;
+export const FREQUENCIES = ['DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'] as const;
 export type Frequency = (typeof FREQUENCIES)[number];
 
 export interface Loan {
@@ -16,6 +16,8 @@ export interface Loan {
   firstDueDate: DateOnly;
   interestAmount: Cents;
   totalAmount: Cents;
+  /** Late fee per overdue installment printed on the cartilla ("MORA"). Informative: not part of accounting. */
+  lateFeePerInstallment: Cents;
   notes: string | null;
   createdAt: Date;
   updatedAt: Date;

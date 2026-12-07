@@ -132,9 +132,30 @@ describe('API (e2e)', () => {
       expect(preview.body.totalAmount).toBe(1100);
       expect(preview.body.installments.map((i: { amount: number }) => i.amount)).toEqual([275, 275, 275, 275]);
 
-      const res = await http().post('/api/loans?today=2025-01-02').set(auth()).send({ ...terms, clientId }).expect(201);
+      const res = await http().post('/api/loans?today=2025-01-02').set(auth()).send({ ...terms, clientId, lateFeePerInstallment: 1 }).expect(201);
       loanId = res.body.id;
-      expect(res.body).toMatchObject({ totalAmount: 1100, balance: 1100, status: 'ACTIVE', installmentAmount: 275 });
+      expect(res.body).toMatchObject({ totalAmount: 1100, balance: 1100, status: 'ACTIVE', installmentAmount: 275, lateFeePerInstallment: 1 });
+
+      // Editing the late fee keeps the notes, and vice versa.
+      await http().patch(`/api/loans/${loanId}`).set(auth()).send({ notes: 'Cartilla entregada' }).expect(200);
+      const edited = await http().patch(`/api/loans/${loanId}`).set(auth()).send({ lateFeePerInstallment: 1.5 }).expect(200);
+      expect(edited.body).toMatchObject({ notes: 'Cartilla entregada', lateFeePerInstallment: 1.5 });
+    });
+
+    it('previews a daily loan without Sundays and rounds installments up to 0.50', async () => {
+      const daily = await http()
+        .post('/api/loans/preview')
+        .set(auth())
+        .send({ principal: 600, interestRate: 10, frequency: 'DAILY', installmentsCount: 30, startDate: '2026-11-07' })
+        .expect(200);
+      expect(daily.body).toMatchObject({ totalAmount: 660, firstDueDate: '2026-11-09' });
+      expect(daily.body.installments[29].dueDate).toBe('2026-12-12');
+      const rounded = await http()
+        .post('/api/loans/preview')
+        .set(auth())
+        .send({ principal: 1000, interestRate: 10, frequency: 'BIWEEKLY', installmentsCount: 6, startDate: '2026-10-24', firstDueDate: '2026-12-05' })
+        .expect(200);
+      expect(rounded.body).toMatchObject({ totalAmount: 1302, interestAmount: 302 });
     });
 
     it('registers payments, keeps late fees out of the balance and flags overdue installments', async () => {

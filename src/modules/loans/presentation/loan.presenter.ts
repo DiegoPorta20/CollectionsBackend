@@ -19,6 +19,7 @@ export function presentLoanSummary({ loan, client, ledger }: LoanView) {
     interestAmount: fromCents(loan.interestAmount),
     totalAmount: fromCents(loan.totalAmount),
     installmentAmount: fromCents(ledger.installments[0]?.amount ?? 0),
+    lateFeePerInstallment: fromCents(loan.lateFeePerInstallment),
     notes: loan.notes,
     paidAmount: fromCents(ledger.paidAmount),
     balance: fromCents(ledger.balance),

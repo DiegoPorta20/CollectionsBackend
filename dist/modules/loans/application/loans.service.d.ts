@@ -9,6 +9,7 @@ import { LoanViews, type LoanView } from './loan-views.js';
 export interface CreateLoanInput extends LoanTerms {
     id?: string;
     clientId: string;
+    lateFeePerInstallment?: Cents;
     notes?: string | null;
 }
 export interface CreatePaymentInput {
@@ -32,7 +33,10 @@ export declare class LoansService {
     }, today?: DateOnly): Promise<LoanView[]>;
     get(id: string, today?: DateOnly): Promise<LoanView>;
     create(input: CreateLoanInput, today?: DateOnly): Promise<LoanView>;
-    updateNotes(id: string, notes: string | null, today?: DateOnly): Promise<LoanView>;
+    update(id: string, changes: {
+        notes?: string | null;
+        lateFeePerInstallment?: Cents;
+    }, today?: DateOnly): Promise<LoanView>;
     delete(id: string): Promise<void>;
     addPayment(loanId: string, input: CreatePaymentInput, today?: DateOnly): Promise<LoanView>;
     deletePayment(id: string): Promise<void>;

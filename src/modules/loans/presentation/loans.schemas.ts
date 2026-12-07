@@ -20,12 +20,14 @@ export const createLoanSchema = z
   .object({
     id: uuid.optional(),
     clientId: uuid,
+    lateFeePerInstallment: money().default(0),
     notes: optionalText(2000),
   })
   .and(loanTermsSchema);
 export type CreateLoanBody = z.infer<typeof createLoanSchema>;
 
-export const updateLoanSchema = z.object({ notes: optionalText(2000) });
+/** Only what doesn't change the accounting. Absent fields stay as they are. */
+export const updateLoanSchema = z.object({ notes: optionalText(2000).optional(), lateFeePerInstallment: money().optional() });
 
 export const listLoansQuery = z.object({
   status: z.enum(['ACTIVE', 'OVERDUE', 'PAID']).optional(),

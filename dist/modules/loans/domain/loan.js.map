@@ -1,1 +1,1 @@
-{"version":3,"file":"loan.js","sourceRoot":"","sources":["../../../../src/modules/loans/domain/loan.ts"],"names":[],"mappings":"AAGA,MAAM,CAAC,MAAM,WAAW,GAAG,CAAC,QAAQ,EAAE,UAAU,EAAE,SAAS,CAAU,CAAC"}
+{"version":3,"file":"loan.js","sourceRoot":"","sources":["../../../../src/modules/loans/domain/loan.ts"],"names":[],"mappings":"AAGA,MAAM,CAAC,MAAM,WAAW,GAAG,CAAC,OAAO,EAAE,QAAQ,EAAE,UAAU,EAAE,SAAS,CAAU,CAAC"}

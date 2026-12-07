@@ -3,6 +3,7 @@ export declare const loanTermsSchema: z.ZodObject<{
     principal: z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>;
     interestRate: z.ZodNumber;
     frequency: z.ZodEnum<{
+        DAILY: "DAILY";
         WEEKLY: "WEEKLY";
         BIWEEKLY: "BIWEEKLY";
         MONTHLY: "MONTHLY";
@@ -14,11 +15,13 @@ export declare const loanTermsSchema: z.ZodObject<{
 export declare const createLoanSchema: z.ZodIntersection<z.ZodObject<{
     id: z.ZodOptional<z.ZodUUID>;
     clientId: z.ZodUUID;
+    lateFeePerInstallment: z.ZodDefault<z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>>;
     notes: z.ZodPipe<z.ZodOptional<z.ZodNullable<z.ZodString>>, z.ZodTransform<string | null, string | null | undefined>>;
 }, z.core.$strip>, z.ZodObject<{
     principal: z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>;
     interestRate: z.ZodNumber;
     frequency: z.ZodEnum<{
+        DAILY: "DAILY";
         WEEKLY: "WEEKLY";
         BIWEEKLY: "BIWEEKLY";
         MONTHLY: "MONTHLY";
@@ -29,7 +32,8 @@ export declare const createLoanSchema: z.ZodIntersection<z.ZodObject<{
 }, z.core.$strip>>;
 export type CreateLoanBody = z.infer<typeof createLoanSchema>;
 export declare const updateLoanSchema: z.ZodObject<{
-    notes: z.ZodPipe<z.ZodOptional<z.ZodNullable<z.ZodString>>, z.ZodTransform<string | null, string | null | undefined>>;
+    notes: z.ZodOptional<z.ZodPipe<z.ZodOptional<z.ZodNullable<z.ZodString>>, z.ZodTransform<string | null, string | null | undefined>>>;
+    lateFeePerInstallment: z.ZodOptional<z.ZodPipe<z.ZodNumber, z.ZodTransform<number, number>>>;
 }, z.core.$strip>;
 export declare const listLoansQuery: z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<{

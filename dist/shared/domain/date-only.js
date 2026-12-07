@@ -30,6 +30,9 @@ export function addMonths(value, months) {
 export function daysBetween(from, to) {
     return Math.round((toUtcDate(to).getTime() - toUtcDate(from).getTime()) / 86_400_000);
 }
+export function isSunday(value) {
+    return toUtcDate(value).getUTCDay() === 0;
+}
 export function todayIn(timeZone, now = new Date()) {
     return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }

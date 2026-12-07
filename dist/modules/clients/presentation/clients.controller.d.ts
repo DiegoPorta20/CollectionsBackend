@@ -43,13 +43,14 @@ export declare class ClientsController {
             clientName: string;
             principal: number;
             interestRate: number;
-            frequency: "WEEKLY" | "BIWEEKLY" | "MONTHLY";
+            frequency: "DAILY" | "WEEKLY" | "BIWEEKLY" | "MONTHLY";
             installmentsCount: number;
             startDate: string;
             firstDueDate: string;
             interestAmount: number;
             totalAmount: number;
             installmentAmount: number;
+            lateFeePerInstallment: number;
             notes: string | null;
             paidAmount: number;
             balance: number;

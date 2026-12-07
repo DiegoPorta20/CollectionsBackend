@@ -1,6 +1,6 @@
 import type { DateOnly } from '../../../shared/domain/date-only.js';
 import type { Cents } from '../../../shared/domain/money.js';
-export declare const FREQUENCIES: readonly ["WEEKLY", "BIWEEKLY", "MONTHLY"];
+export declare const FREQUENCIES: readonly ["DAILY", "WEEKLY", "BIWEEKLY", "MONTHLY"];
 export type Frequency = (typeof FREQUENCIES)[number];
 export interface Loan {
     id: string;
@@ -13,6 +13,7 @@ export interface Loan {
     firstDueDate: DateOnly;
     interestAmount: Cents;
     totalAmount: Cents;
+    lateFeePerInstallment: Cents;
     notes: string | null;
     createdAt: Date;
     updatedAt: Date;

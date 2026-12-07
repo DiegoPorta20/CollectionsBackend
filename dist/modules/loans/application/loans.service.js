@@ -57,6 +57,7 @@ let LoansService = class LoansService {
             firstDueDate: calc.firstDueDate,
             interestAmount: calc.interestAmount,
             totalAmount: calc.totalAmount,
+            lateFeePerInstallment: input.lateFeePerInstallment ?? 0,
             notes: input.notes ?? null,
             createdAt: now,
             updatedAt: now,
@@ -65,8 +66,9 @@ let LoansService = class LoansService {
         await this.loans.save(loan);
         return this.views.one(loan, this.clock.today(today));
     }
-    async updateNotes(id, notes, today) {
-        const loan = { ...(await this.require(id)), notes, updatedAt: this.clock.now() };
+    async update(id, changes, today) {
+        const defined = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined));
+        const loan = { ...(await this.require(id)), ...defined, updatedAt: this.clock.now() };
         await this.loans.save(loan);
         return this.views.one(loan, this.clock.today(today));
     }

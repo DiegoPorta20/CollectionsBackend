@@ -16,7 +16,9 @@ export interface ScheduledInstallment {
     principal: Cents;
     interest: Cents;
 }
+export declare const INSTALLMENT_ROUNDING: Cents;
 export declare function calculateInterest(terms: Pick<LoanTerms, 'principal' | 'interestRate' | 'frequency' | 'installmentsCount'>): Cents;
+export declare function calculateInstallment(principal: Cents, interest: Cents, installmentsCount: number): Cents;
 export declare function defaultFirstDueDate(startDate: DateOnly, frequency: Frequency): DateOnly;
 export interface LoanCalculation {
     firstDueDate: DateOnly;

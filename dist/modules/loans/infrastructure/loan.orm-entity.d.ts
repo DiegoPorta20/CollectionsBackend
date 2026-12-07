@@ -10,6 +10,7 @@ export declare class LoanOrmEntity {
     firstDueDate: string;
     interestAmount: number;
     totalAmount: number;
+    lateFeePerInstallment: number;
     notes: string | null;
     createdAt: Date;
     updatedAt: Date;

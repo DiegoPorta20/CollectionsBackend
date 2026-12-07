@@ -21,6 +21,7 @@ let LoanOrmEntity = class LoanOrmEntity {
     firstDueDate;
     interestAmount;
     totalAmount;
+    lateFeePerInstallment;
     notes;
     createdAt;
     updatedAt;
@@ -67,6 +68,10 @@ __decorate([
     Column({ name: 'total_amount', ...money }),
     __metadata("design:type", Number)
 ], LoanOrmEntity.prototype, "totalAmount", void 0);
+__decorate([
+    Column({ name: 'late_fee_per_installment', ...money }),
+    __metadata("design:type", Number)
+], LoanOrmEntity.prototype, "lateFeePerInstallment", void 0);
 __decorate([
     Column({ type: 'text', nullable: true }),
     __metadata("design:type", Object)

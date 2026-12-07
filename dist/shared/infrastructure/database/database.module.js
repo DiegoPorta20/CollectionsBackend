@@ -10,6 +10,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InitialSchema1735700000000 } from './migrations/1735700000000-initial-schema.js';
 import { RefreshTokenRevokeReason1735800000000 } from './migrations/1735800000000-refresh-token-revoke-reason.js';
 import { Movements1735900000000 } from './migrations/1735900000000-movements.js';
+import { LoanLateFee1736000000000 } from './migrations/1736000000000-loan-late-fee.js';
 let DatabaseModule = class DatabaseModule {
 };
 DatabaseModule = __decorate([
@@ -31,7 +32,7 @@ DatabaseModule = __decorate([
                     dateStrings: ['DATE'],
                     autoLoadEntities: true,
                     synchronize: false,
-                    migrations: [InitialSchema1735700000000, RefreshTokenRevokeReason1735800000000, Movements1735900000000],
+                    migrations: [InitialSchema1735700000000, RefreshTokenRevokeReason1735800000000, Movements1735900000000, LoanLateFee1736000000000],
                     migrationsRun: true,
                 }),
             }),
